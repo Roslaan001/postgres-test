@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pg-test-app
+  namespace: creative-utility-production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pg-test-app
+  template:
+    metadata:
+      labels:
+        app: pg-test-app
+    spec:
+      containers:
+      - name: pg-test-app
+        # Make sure to build the image and replace "your-registry/pg-test-app:latest"
+        # with your actual image URI.
+        image: your-registry/pg-test-app:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://ItgrSxieht11:mZVfpGIX3Hfkii13nago9YC3I@falling-thunder.creative-utility-production.svc.cluster.local:5432/pipeops"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-test-app-service
+  namespace: creative-utility-production
+spec:
+  selector:
+    app: pg-test-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: ClusterIP
